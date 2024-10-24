@@ -1,4 +1,4 @@
-# **xts_core: A Streamlined Command Runner with YAML Configuration**
+# Command Runner with YAML Configuration**
 
 `xts_core` simplifies the execution and management of commands across your system through a YAML-based configuration. It provides a clear and organized way to define, organize, and run various commands, enhancing efficiency and automation.
 
