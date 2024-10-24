@@ -1,28 +1,51 @@
-# Framework for Task Orchestration
+# **xts_core: A Streamlined Command Runner with YAML Configuration**
 
-`xts_core` is a powerful Python-based framework designed to streamline the execution and management of diverse tasks across complex software systems. It provides a centralized platform for defining, orchestrating, and automating a wide range of operations, from testing and configuration to deployment and monitoring.
+`xts_core` simplifies the execution and management of commands across your system through a YAML-based configuration. It provides a clear and organized way to define, organize, and run various commands, enhancing efficiency and automation.
 
 ## **Key Features:**
 
-* **YAML-Driven Definitions:** Tasks are clearly defined in YAML files, providing a structured and human-readable format for specifying parameters, dependencies, and execution flow.
-* **Extensible Command Types:** Supports various command types, including testing, configuration, deployment, monitoring, and custom commands tailored to your specific needs.
-* **Flexible Execution:** Enables both sequential and parallel execution of tasks, adapting to different workflow requirements.
-* **Integrated Reporting:** Provides comprehensive reporting mechanisms to track progress, analyze results, and identify issues.
-* **Modular and Extensible:** Designed for extensibility, allowing you to integrate new command types, reporting formats, and custom functionalities.
+* **YAML-Defined Commands:** Commands are defined in YAML files, providing a structured and human-readable format for specifying command lines, arguments, and descriptions.
+* **Organized Command Sets:** Group related commands into logical sets for easier management and execution.
+* **Simplified Execution:**  Run commands individually or as sets with a single command or API call.
+* **Enhanced Readability:**  YAML configuration promotes clarity and understanding of command structures.
 
 ## **Benefits:**
 
-* **Centralized Control:** Orchestrate and manage diverse tasks from a single point.
-* **Increased Automation:** Automate complex workflows and reduce manual effort.
-* **Improved Consistency:** Ensure consistent execution of tasks across different environments.
-* **Enhanced Traceability:** Track task execution and results for better auditing and debugging.
+* **Streamlined Command Execution:**  Reduce manual effort and errors by defining commands in a structured format.
+* **Improved Organization:**  Group and manage commands logically for better maintainability.
+* **Increased Automation:**  Automate repetitive tasks by running command sets with a single action.
+* **Enhanced Clarity:**  YAML configuration improves readability and understanding of command structures.
 
-## **Use Cases:**
+## **Example YAML Configuration:**
 
-* **Automated Testing:** Execute tests across different components and layers of your system.
-* **System Configuration:**  Apply and manage configuration changes across various devices or services.
-* **Software Deployment:** Automate the deployment of software components or updates.
-* **System Monitoring:**  Gather and analyze system health and performance data.
-* **Custom Workflows:**  Define and execute custom workflows tailored to your specific needs.
+```yaml
+run:
+  description: Run a test
+  hello_world:
+    command: echo "hello world"
+    description: prints hello world into stdout
+  list_demo:
+    command:
+      - echo "Hello"
+      - echo "$@"
+      - echo "Goodbye"
+      - echo "$@"
+    description: Multiple prints taking extra args from the command line
+list:
+  description: list all tests
+  command: for i in $(seq 0 10); do echo "[$i]"; done
+build:
+  description: build some code
+  debug:
+    command:  sc docker run rdk-dunfell 'echo "Building debug"' 
+```
 
-`xts_core` empowers you to streamline operations, improve efficiency, and enhance control over your software systems. Its flexible and extensible design makes it adaptable to a wide range of tasks and environments, providing a valuable tool for managing the complexity of modern software development and operations.
+**Use Cases:**
+
+* **Running Tests:** Execute test suites or individual test cases.
+* **Building Code:** Automate build processes for different configurations.
+* **Managing Docker Containers:** Start, stop, and manage Docker containers.
+* **System Administration:** Perform routine system administration tasks.
+* **Any Command-Line Task:** Execute any task that can be expressed as a command-line instruction.
+
+`xts_core` provides a straightforward and efficient way to manage and execute commands, reducing manual effort and improving automation across various tasks and workflows.
