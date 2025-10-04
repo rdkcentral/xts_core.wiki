@@ -1,5 +1,3 @@
-# XTS Core — Install & Usage
-
 XTS turns **YAML (`.xts`) files** into a clean, discoverable CLI. This page shows how to install it safely on modern Ubuntu (isolated from system Python), generate your command list, and run real examples.
 
 ## Why XTS is Awesome
