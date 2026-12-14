@@ -1,0 +1,62 @@
+# Core agent skills for RDK work. Each line points at a project's skill
+# folder, at a release tag or a branch (tip).
+#   xts alias add https://raw.githubusercontent.com/wiki/rdkcentral/xts_core/xts-core-skills.xts --name core-skills
+#   xts core-skills skills install            # every skill, at its listed ref
+#   xts core-skills skills install xts@2.1.0  # one skill, at another ref
+# Installs into ~/.agents/skills, and ~/.claude/skills or ~/.copilot/skills
+# where that folder exists.
+
+x-list: &list |
+  mkdir -p "${TMPDIR:-/tmp}" && cat > "${TMPDIR:-/tmp}/xts-core-skills.$(id -u)" <<'LIST'
+  # name     repo                 ref               folder
+  xts        rdkcentral/xts_core  develop           skills/xts
+  ut-raft    rdkcentral/ut-raft   feature/ai-brief  skills/ut-raft
+  LIST
+
+skills:
+  description: Core agent skills from the projects that own them
+  list:
+    description: The skills on offer, with the ref each installs
+    command:
+      - *list
+      - grep -v '^#' "${TMPDIR:-/tmp}/xts-core-skills.$(id -u)"
+  install:
+    description: "Install every skill, or those named: name or name@ref"
+    params: {passthrough: true}
+    command:
+      - *list
+      - |
+        set -eu
+        want="$@"
+        targets="$HOME/.agents/skills"
+        for d in "$HOME/.claude" "$HOME/.copilot"; do [ -d "$d" ] && targets="$targets $d/skills"; done
+        tmp=$(mktemp -d); trap 'rm -rf "$tmp"' EXIT
+        grep -v '^#' "${TMPDIR:-/tmp}/xts-core-skills.$(id -u)" | while read -r name repo ref path; do
+          [ -n "$name" ] || continue
+          if [ -n "$want" ]; then
+            pick=$(printf '%s\n' $want | grep -E "^$name(@|$)" || true)
+            [ -n "$pick" ] || continue
+            case "$pick" in *@*) ref=${pick#*@};; esac
+          fi
+          mkdir -p "$tmp/src.$name"
+          curl -fsSL "https://codeload.github.com/$repo/tar.gz/$ref" | tar -xz -C "$tmp/src.$name"
+          cp -R "$tmp/src.$name"/*/"$path" "$tmp/$name"
+          [ -f "$tmp/$name/SKILL.md" ] || { echo "no SKILL.md at $repo@$ref $path" >&2; exit 1; }
+          for t in $targets; do
+            rm -rf "$t/$name"; mkdir -p "$t"; cp -R "$tmp/$name" "$t/$name"
+            echo "$repo $ref $path" > "$t/$name/.source"
+          done
+          echo "installed $name from $repo@$ref"
+        done
+  installed:
+    description: The skills this file installed, and where from
+    command: |
+      for s in "$HOME"/.agents/skills/*/.source "$HOME"/.claude/skills/*/.source "$HOME"/.copilot/skills/*/.source; do
+        [ -f "$s" ] && echo "$(dirname "$s"): $(cat "$s")"
+      done; true
+  remove:
+    description: Remove the skills this file installed
+    command: |
+      for s in "$HOME"/.agents/skills/*/.source "$HOME"/.claude/skills/*/.source "$HOME"/.copilot/skills/*/.source; do
+        [ -f "$s" ] && rm -rf "$(dirname "$s")" && echo "removed $(dirname "$s")"
+      done; true
