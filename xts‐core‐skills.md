@@ -9,4 +9,4 @@ xts core-skills skills install xts@develop # one, at another tag or branch
 
 Skills go into `~/.agents/skills`, and into `~/.claude/skills` or `~/.copilot/skills` where that folder exists.
 
-To add a skill, add a line to [xts-core-skills.xts](https://github.com/rdkcentral/xts_core/wiki/xts-core-skills.xts): name, repo, ref (a tag, or a branch for tip), folder.
+To add a skill, add a line to [xts-core-skills.xts](https://raw.githubusercontent.com/wiki/rdkcentral/xts_core/xts-core-skills.xts): name, repo, ref (a tag, or a branch for tip), folder.
