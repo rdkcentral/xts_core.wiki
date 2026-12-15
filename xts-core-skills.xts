@@ -69,10 +69,15 @@ check:
     - *lib
     - |
       . "${TMPDIR:-/tmp}/xts-core-skills.$(id -u).sh"
-      list | while read -r name repo ref path; do
-        s=$(state "$name" "$repo" "$ref")
-        case "$s" in moved*|missing*) echo "$name: $s. Run: xts core skills update";; esac
-      done
+      states=$(list | while read -r name repo ref path; do echo "$name $(state "$name" "$repo" "$ref")"; done)
+      # a skill new to the list counts only once you use the core skills at all
+      opted=$(echo "$states" | grep -v ' not-installed$' || true)
+      echo "$states" | while read -r name s; do
+        case "$s" in
+          moved*|missing*) echo "$name: $s. Run: xts core skills update";;
+          not-installed) [ -n "$opted" ] && echo "$name: new core skill. Run: xts core skills update";;
+        esac
+      done; true
 
 skills:
   description: Core agent skills from the projects that own them
@@ -98,7 +103,7 @@ skills:
       - |
         set -eu
         . "${TMPDIR:-/tmp}/xts-core-skills.$(id -u).sh"
-        want="$*"
+        want="$@"
         list | while read -r name repo ref path; do
           if [ -n "$want" ]; then
             pick=$(printf '%s\n' $want | grep -E "^$name(@|$)" || true)
@@ -108,14 +113,14 @@ skills:
           install "$name" "$repo" "$ref" "$path"
         done
   update:
-    description: Update the skills that have moved or are missing
+    description: Update the skills that have moved or are missing, and add new ones
     command:
       - *lib
       - |
         . "${TMPDIR:-/tmp}/xts-core-skills.$(id -u).sh"
         out=$(list | while read -r name repo ref path; do
           case "$(state "$name" "$repo" "$ref")" in
-            moved*|missing*) install "$name" "$repo" "$ref" "$path";;
+            moved*|missing*|not-installed) install "$name" "$repo" "$ref" "$path";;
           esac
         done)
         echo "${out:-core skills are up to date}"
