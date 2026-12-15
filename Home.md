@@ -2,6 +2,8 @@
 
 `xts_core` simplifies the execution and management of commands across your system through a YAML-based configuration. It provides a clear and organized way to define, organize, and run various commands, enhancing efficiency and automation.
 
+New to testing in RDK? Start with [Testing from the bottom up](Testing-from-the-bottom-up): the test levels, the tools, what is expected of you, and how an assistant writes the test plan and suites with you.
+
 ## **Key Features:**
 
 * **YAML-Defined Commands:** Commands are defined in YAML files, providing a structured and human-readable format for specifying command lines, arguments, and descriptions.
