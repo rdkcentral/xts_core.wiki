@@ -1,53 +1,124 @@
-# Core agent skills for RDK work. Each line points at a project's skill
-# folder, at a release tag or a branch (tip).
-#   xts alias add https://raw.githubusercontent.com/wiki/rdkcentral/xts_core/xts-core-skills.xts --name core-skills
-#   xts core-skills skills install            # every skill, at its listed ref
-#   xts core-skills skills install xts@2.1.0  # one skill, at another ref
-# Installs into ~/.agents/skills, and ~/.claude/skills or ~/.copilot/skills
-# where that folder exists.
+# Core agent skills for RDK work: the things every RDK engineer's agent
+# should know. Each line of the list points at a project's skill folder,
+# at a release tag or a branch (tip).
+#   xts alias add https://raw.githubusercontent.com/wiki/rdkcentral/xts_core/xts-core-skills.xts --name core
+#   xts core skills install            # every skill, at its listed ref
+#   xts core skills install xts@2.1.0  # one skill, at another ref
+#   xts core skills status             # which are ok, moved or missing
+#   xts core skills update             # update what has moved or is missing
+# Installs into ~/.agents/skills (read by Copilot), and ~/.claude/skills
+# where Claude Code is set up. Each copy records the commit it came from,
+# so xts can tell when its branch moves: xts runs `check` once a day.
 
-x-list: &list |
-  mkdir -p "${TMPDIR:-/tmp}" && cat > "${TMPDIR:-/tmp}/xts-core-skills.$(id -u)" <<'LIST'
+x-lib: &lib |
+  mkdir -p "${TMPDIR:-/tmp}" && cat > "${TMPDIR:-/tmp}/xts-core-skills.$(id -u).sh" <<'LIB'
+  list() { grep -v '^#' <<'LIST'
   # name     repo                 ref               folder
   xts        rdkcentral/xts_core  develop           skills/xts
   ut-raft    rdkcentral/ut-raft   feature/ai-brief  skills/ut-raft
   LIST
+  }
+  targets() {
+    echo "$HOME/.agents/skills"
+    [ -d "$HOME/.claude" ] && echo "$HOME/.claude/skills"
+    true
+  }
+  # commit a ref points at now; empty when unreachable
+  remote() {
+    git ls-remote "https://github.com/$1" "refs/tags/$2^{}" "refs/tags/$2" "refs/heads/$2" 2>/dev/null \
+      | awk 'NR==1{print $1}'
+  }
+  # one word for a skill: ok, moved, missing, unreachable or not-installed
+  state() {
+    name=$1 repo=$2 ref=$3; copies=""; gap=""
+    for t in $(targets); do
+      if [ -f "$t/$name/.source" ]; then copies="$copies $(awk '{print $2"@"$4}' "$t/$name/.source")"; else gap="$gap $t"; fi
+    done
+    [ -z "$copies" ] && { echo not-installed; return; }
+    [ -n "$gap" ] && { echo "missing from$gap"; return; }
+    now=""
+    for c in $copies; do
+      [ "${c%%@*}" != "$ref" ] && { echo "moved ${c%%@*} -> $ref"; return; }
+      [ -n "$now" ] || now=$(remote "$repo" "$ref")
+      [ -z "$now" ] && { echo unreachable; return; }
+      [ "${c#*@}" != "$now" ] && { echo "moved $(printf %.7s "${c#*@}") -> $(printf %.7s "$now")"; return; }
+    done
+    echo ok
+  }
+  install() {
+    name=$1 repo=$2 ref=$3 path=$4
+    sha=$(remote "$repo" "$ref")
+    [ -n "$sha" ] || { echo "$name: cannot reach $repo@$ref" >&2; return 1; }
+    tmp=$(mktemp -d)
+    curl -fsSL "https://codeload.github.com/$repo/tar.gz/$sha" | tar -xz -C "$tmp"
+    [ -f "$tmp"/*/"$path/SKILL.md" ] || { echo "no SKILL.md at $repo@$ref $path" >&2; rm -rf "$tmp"; return 1; }
+    for t in $(targets); do
+      rm -rf "$t/$name"; mkdir -p "$t"; cp -R "$tmp"/*/"$path" "$t/$name"
+      echo "$repo $ref $path $sha" > "$t/$name/.source"
+    done
+    # an earlier version also copied into ~/.copilot/skills; Copilot reads ~/.agents/skills
+    [ -f "$HOME/.copilot/skills/$name/.source" ] && rm -rf "$HOME/.copilot/skills/$name"
+    rm -rf "$tmp"
+    echo "installed $name from $repo@$ref ($(printf %.7s "$sha"))"
+  }
+  LIB
+
+check:
+  description: Print each core skill that needs updating; nothing when all are current
+  command:
+    - *lib
+    - |
+      . "${TMPDIR:-/tmp}/xts-core-skills.$(id -u).sh"
+      list | while read -r name repo ref path; do
+        s=$(state "$name" "$repo" "$ref")
+        case "$s" in moved*|missing*) echo "$name: $s. Run: xts core skills update";; esac
+      done
 
 skills:
   description: Core agent skills from the projects that own them
   list:
     description: The skills on offer, with the ref each installs
     command:
-      - *list
-      - grep -v '^#' "${TMPDIR:-/tmp}/xts-core-skills.$(id -u)"
+      - *lib
+      - . "${TMPDIR:-/tmp}/xts-core-skills.$(id -u).sh" && list
+  status:
+    description: Each skill and whether it is ok, moved, missing or unreachable
+    command:
+      - *lib
+      - |
+        . "${TMPDIR:-/tmp}/xts-core-skills.$(id -u).sh"
+        list | while read -r name repo ref path; do
+          printf '%-10s %-18s %s\n' "$name" "$ref" "$(state "$name" "$repo" "$ref")"
+        done
   install:
     description: "Install every skill, or those named: name or name@ref"
     params: {passthrough: true}
     command:
-      - *list
+      - *lib
       - |
         set -eu
-        want="$@"
-        targets="$HOME/.agents/skills"
-        for d in "$HOME/.claude" "$HOME/.copilot"; do [ -d "$d" ] && targets="$targets $d/skills"; done
-        tmp=$(mktemp -d); trap 'rm -rf "$tmp"' EXIT
-        grep -v '^#' "${TMPDIR:-/tmp}/xts-core-skills.$(id -u)" | while read -r name repo ref path; do
-          [ -n "$name" ] || continue
+        . "${TMPDIR:-/tmp}/xts-core-skills.$(id -u).sh"
+        want="$*"
+        list | while read -r name repo ref path; do
           if [ -n "$want" ]; then
             pick=$(printf '%s\n' $want | grep -E "^$name(@|$)" || true)
             [ -n "$pick" ] || continue
             case "$pick" in *@*) ref=${pick#*@};; esac
           fi
-          mkdir -p "$tmp/src.$name"
-          curl -fsSL "https://codeload.github.com/$repo/tar.gz/$ref" | tar -xz -C "$tmp/src.$name"
-          cp -R "$tmp/src.$name"/*/"$path" "$tmp/$name"
-          [ -f "$tmp/$name/SKILL.md" ] || { echo "no SKILL.md at $repo@$ref $path" >&2; exit 1; }
-          for t in $targets; do
-            rm -rf "$t/$name"; mkdir -p "$t"; cp -R "$tmp/$name" "$t/$name"
-            echo "$repo $ref $path" > "$t/$name/.source"
-          done
-          echo "installed $name from $repo@$ref"
+          install "$name" "$repo" "$ref" "$path"
         done
+  update:
+    description: Update the skills that have moved or are missing
+    command:
+      - *lib
+      - |
+        . "${TMPDIR:-/tmp}/xts-core-skills.$(id -u).sh"
+        out=$(list | while read -r name repo ref path; do
+          case "$(state "$name" "$repo" "$ref")" in
+            moved*|missing*) install "$name" "$repo" "$ref" "$path";;
+          esac
+        done)
+        echo "${out:-core skills are up to date}"
   installed:
     description: The skills this file installed, and where from
     command: |
