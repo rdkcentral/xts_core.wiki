@@ -12,4 +12,18 @@ Skills go into `~/.agents/skills` (read by Copilot), and into `~/.claude/skills`
 
 **Knowing when to update.** `xts core check` prints each skill that has moved or is missing, and nothing when all are current. xts versions with the daily update check ([#107](https://github.com/rdkcentral/xts_core/issues/107)) run it for you once a day and show the result on any xts command.
 
+## The core set
+
+| Skill | What it teaches | Status |
+| --- | --- | --- |
+| `xts` | Finding, running and writing test suites with xts | Installable ([skills/xts](https://github.com/rdkcentral/xts_core/tree/develop/skills/xts)) |
+| `ut-raft` | Running ut-core suites on a box through python_raft | Installable from its PR branch ([ut-raft #70](https://github.com/rdkcentral/ut-raft/pull/70)) |
+| `ut` | Writing L1-L3 tests with ut-core, and reading the results file | Planned ([ut-core #284](https://github.com/rdkcentral/ut-core/issues/284)) |
+| `rdk-engineering` | Git flow, the L1-L5 testing strategy (Brick Model), fixing forward, triggering suites through xts | Planned ([ut-core #284](https://github.com/rdkcentral/ut-core/issues/284)) |
+| `raft` | Writing L4 tests with python_raft, and its run results | Planned ([python_raft #245](https://github.com/rdkcentral/python_raft/issues/245)) |
+| `sc` | Building and testing in RDK images with `sc docker` | Planned ([sc #93](https://github.com/rdkcentral/sc/issues/93)) |
+| `allocator` | Booking a box and running on it | Planned ([xts_allocator_server #35](https://github.com/rdkcentral/xts_allocator_server/issues/35)) |
+
+Each planned skill joins the list below when it lands, and `xts core check` then tells everyone with the alias that a new skill is missing.
+
 To add a skill, add a line to [xts-core-skills.xts](https://raw.githubusercontent.com/wiki/rdkcentral/xts_core/xts-core-skills.xts): name, repo, ref (a tag, or a branch for tip), folder. Then `xts alias refresh core`.
