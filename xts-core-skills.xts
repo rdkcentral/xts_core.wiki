@@ -1,10 +1,12 @@
 # Core agent skills for RDK work: the things every RDK engineer's agent
 # should know. The list below is one line per skill: its name and a
-# link to where it comes from, on GitHub or on Forgejo or Gitea:
+# link to where it comes from, on GitHub, GitLab, or Forgejo or Gitea:
 #   a branch or tag   https://github.com/<owner>/<repo>/tree/<ref>[/<folder>]
+#                     https://<host>/<group>/.../<project>/-/tree/<ref>[/<folder>]
 #                     https://<host>/<owner>/<repo>/src/branch/<ref>[/<folder>]
 #                     https://<host>/<owner>/<repo>/src/tag/<ref>[/<folder>]
 #   a pull request    https://github.com/<owner>/<repo>/pull/<n>
+#                     https://<host>/<group>/.../<project>/-/merge_requests/<n>
 #                     https://<host>/<owner>/<repo>/pulls/<n>
 #   the repo          https://<host>/<owner>/<repo>  (its default branch)
 # The skill's folder is skills/<name> unless the link names another.
@@ -54,10 +56,12 @@ x-lib: &lib |
     [ -d "$HOME/.claude" ] && echo "$HOME/.claude/skills"
     true
   }
-  # a ref as git names it: pull/70 -> refs/pull/70/head; others unchanged
+  # a ref as git names it: pull/70 -> refs/pull/70/head,
+  # mr/5 -> refs/merge-requests/5/head (GitLab); others unchanged
   gitref() {
     case "$1" in
       pull/*) echo "refs/pull/${1#pull/}/head";;
+      mr/*) echo "refs/merge-requests/${1#mr/}/head";;
       *) echo "$1";;
     esac
   }
@@ -66,16 +70,23 @@ x-lib: &lib |
   where() {
     case "$2" in /*) echo "local $2 ."; return;; esac
     name=$1; u=${2%/}; host=$(echo "$u" | cut -d/ -f3); p=${u#https://$host/}
-    repo="https://$host/$(echo "$p" | cut -d/ -f1-2)"; repo=${repo%.git}
+    # GitLab puts /-/ between a project (in nested groups) and the rest
+    case "$p" in
+      */-/*) proj=${p%%/-/*}; rest=${p#*/-/};;
+      *) proj=$(echo "$p" | cut -d/ -f1-2); rest=$(echo "$p" | cut -s -d/ -f3-)
+         # anything else after owner/repo is a GitLab project in nested groups
+         case "$rest" in ""|tree/*|pull/*|pulls/*|src/*) ;; *) proj=$p; rest="";; esac;;
+    esac
+    repo="https://$host/$proj"; repo=${repo%.git}
     # a private repo may be reachable only over SSH (git@host:owner/repo),
     # which the git and SSH config of the user then take care of
     if ! git ls-remote "$repo" HEAD >/dev/null 2>&1; then
       ssh="git@$host:${repo#https://$host/}.git"
       git ls-remote "$ssh" HEAD >/dev/null 2>&1 && repo=$ssh
     fi
-    rest=$(echo "$p" | cut -s -d/ -f3-)
     case "$rest" in
       "") echo "$repo HEAD skills/$name";;
+      merge_requests/*) echo "$repo mr/$(echo "$rest" | cut -d/ -f2) skills/$name";;
       pull/*|pulls/*) echo "$repo pull/$(echo "$rest" | cut -d/ -f2) skills/$name";;
       tree/*|src/branch/*|src/tag/*)
         # a branch can hold slashes (feature/x): take the longest leading
@@ -186,7 +197,7 @@ skills:
           printf '%-10s %-24s %s\n' "$name" "$ref" "$(state "$name" "$repo" "$ref")"
         done
   install:
-    description: "Install every skill, or those named: name, name@branch, name@tag or name@pull/<n>"
+    description: "Install every skill, or those named: name, name@branch, name@tag, name@pull/<n> or name@mr/<n>"
     params: {passthrough: true}
     command:
       - *lib
