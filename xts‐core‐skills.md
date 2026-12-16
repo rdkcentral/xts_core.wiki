@@ -19,7 +19,10 @@ Skills go into `~/.agents/skills` (read by Copilot), and into `~/.claude/skills`
 | `xts` | Finding, running and writing test suites with xts | Installable ([skills/xts](https://github.com/rdkcentral/xts_core/tree/develop/skills/xts)) |
 | `ut-raft` | Running ut-core suites on a box through python_raft | Installable from its PR branch ([ut-raft #70](https://github.com/rdkcentral/ut-raft/pull/70)) |
 | `ut` | Writing L1-L3 tests with ut-core, and reading the results file | Planned ([ut-core #284](https://github.com/rdkcentral/ut-core/issues/284)) |
-| `rdk-engineering` | Git flow, the L1-L5 testing strategy (Brick Model), fixing forward, triggering suites through xts | Planned ([ut-core #284](https://github.com/rdkcentral/ut-core/issues/284)) |
+| `git-flow` | Branches, rebasing onto develop only just before a merge, merge commits, 50/72 commit messages, issues and PRs | Planned ([ut-core #284](https://github.com/rdkcentral/ut-core/issues/284)) |
+| `rdk-engineering` | The RDK standards (Doxygen, changing an interface, versioning), the L1-L5 testing strategy (Brick Model), fixing forward, triggering suites through xts | Planned ([ut-core #284](https://github.com/rdkcentral/ut-core/issues/284)) |
+| `ut-control` | KVP profiles, the control plane and logging for ut-core tests | Planned ([ut-control #136](https://github.com/rdkcentral/ut-control/issues/136)) |
+| `linux-binder` | Building binder and the AIDL generator for Linux, and generating code from `.aidl` | Planned ([linux_binder_idl #109](https://github.com/rdkcentral/linux_binder_idl/issues/109)) |
 | `raft` | Writing L4 tests with python_raft, and its run results | Planned ([python_raft #245](https://github.com/rdkcentral/python_raft/issues/245)) |
 | `sc` | Building and testing in RDK images with `sc docker` | Planned ([sc #93](https://github.com/rdkcentral/sc/issues/93)) |
 | `allocator` | Booking a box and running on it | Planned ([xts_allocator_server #35](https://github.com/rdkcentral/xts_allocator_server/issues/35)) |
