@@ -6,8 +6,8 @@
 #   xts core skills install xts@2.1.0  # one skill, at another ref
 #   xts core skills status             # which are ok, moved or missing
 #   xts core skills update             # update what has moved or is missing
-# Installs into ~/.agents/skills (read by Copilot), and ~/.claude/skills
-# where Claude Code is set up. Each copy records the commit it came from,
+# Installs into ~/.agents/skills, and into an AI CLI tool's own skills
+# folder where one is set up. Each copy records the commit it came from,
 # so xts can tell when its branch moves: xts runs `check` once a day.
 
 x-lib: &lib |
@@ -56,7 +56,7 @@ x-lib: &lib |
       rm -rf "$t/$name"; mkdir -p "$t"; cp -R "$tmp"/*/"$path" "$t/$name"
       echo "$repo $ref $path $sha" > "$t/$name/.source"
     done
-    # an earlier version also copied into ~/.copilot/skills; Copilot reads ~/.agents/skills
+    # an earlier version also copied into ~/.copilot/skills; ~/.agents/skills covers it
     [ -f "$HOME/.copilot/skills/$name/.source" ] && rm -rf "$HOME/.copilot/skills/$name"
     rm -rf "$tmp"
     echo "installed $name from $repo@$ref ($(printf %.7s "$sha"))"

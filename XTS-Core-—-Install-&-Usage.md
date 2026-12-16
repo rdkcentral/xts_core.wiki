@@ -11,6 +11,12 @@ flowchart LR
     U --> C["xts --help"]
     P --> C
     V --> C
+    classDef ask fill:#fdf3dc,stroke:#a3771a,color:#1a1a1a
+    classDef tool fill:#3d8b5f,stroke:#265a3d,color:#ffffff
+    classDef xts fill:#e0a526,stroke:#a3771a,color:#1a1a1a
+    class A,B ask
+    class U,P,V tool
+    class C xts
 ```
 
 You need Linux and Python 3.10 or later. `@master` is the latest release; pin a tag such as `@2.0.0` for CI, so a run is the same tomorrow.
@@ -69,6 +75,12 @@ The full example is [`examples/hello_world.xts`](https://github.com/rdkcentral/x
 flowchart LR
     F["test.xts<br/>(file, folder or URL)"] -- "xts alias add … --name cec" --> A[("your aliases")]
     A -- "xts cec test l1" --> R["runs the command<br/>from the card"]
+    classDef card fill:#fdf3dc,stroke:#a3771a,color:#1a1a1a
+    classDef store fill:#5f6b7a,stroke:#3c4550,color:#ffffff
+    classDef tool fill:#3d8b5f,stroke:#265a3d,color:#ffffff
+    class F card
+    class A store
+    class R tool
 ```
 
 An alias is a card you have picked up under a short name. xts keeps a copy, so the alias works from any folder.

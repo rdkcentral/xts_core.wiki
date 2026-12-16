@@ -2,20 +2,24 @@
 
 ![xts: one front door to testing](https://raw.githubusercontent.com/wiki/rdkcentral/rdk-halif-aidl/images/brick-model/p62-xts-front-door.png)
 
-Every brick in RDK (a HAL, a test framework, a tool, the device allocator) is built, tested and run its own way: one uses `make`, another a Python script, a third needs a box booked first. Each brick carries a card, its `.xts` file, that names its commands in plain words and says what each one runs. xts reads the card and runs the command. You learn one tool, not one per brick, and people, CI and AI assistants all run a brick the same way.
+Every brick in RDK (a HAL, a test framework, a tool, the device allocator) is built, tested and run its own way: one uses `make`, another a Python script, a third needs a box booked first. Each brick carries a card, its `.xts` file, that names its commands in plain words and says what each one runs. xts reads the card and runs the command. You learn one tool, not one per brick, and people, CI and your AI CLI tool all run a brick the same way.
 
-New to testing in RDK? Start with [Testing from the bottom up](Testing-from-the-bottom-up): the test levels, the tools, what is expected of you, and how an assistant writes the test plan and suites with you.
+New to testing in RDK? Start with [Testing from the bottom up](Testing-from-the-bottom-up): the test levels, the tools, what is expected of you, and how your AI CLI tool writes the test plan and suites with you.
 
 ## How it fits together
 
 ```mermaid
 flowchart TB
-    you(["You, CI or an assistant"]) -- "xts cec test l1" --> xts{{"<b>xts</b><br/>reads the card, runs the command"}}
+    you(["You, CI or your AI CLI tool"]) -- "xts cec test l1" --> xts{{"<b>xts</b><br/>reads the card, runs the command"}}
     xts --> b1["<b>HDMI-CEC brick</b><br/>card test.xts:<br/>build · test l1 · test l2"]
     xts --> b2["<b>Audio brick</b><br/>card test.xts:<br/>build · test l1 · test l3"]
     xts --> b3["<b>Allocator</b><br/>card allocator.xts:<br/>alloc · release_me"]
-    classDef brick fill:#b5482f,stroke:#7a2e1c,color:#ffffff
     class b1,b2,b3 brick
+    classDef person fill:#2e6db4,stroke:#1d4a7a,color:#ffffff
+    classDef xts fill:#e0a526,stroke:#a3771a,color:#1a1a1a
+    class you person
+    class xts xts
+    classDef brick fill:#b5482f,stroke:#7a2e1c,color:#ffffff
 ```
 
 One test run, end to end: xts books a device through the allocator, the test host drives the suite, and the suite tests the brick on the device.
@@ -64,7 +68,7 @@ xts create                           # write a new card, step by step
 
 ## The core skills
 
-Your AI assistant (GitHub Copilot, Claude) learns how to use each brick from short skills. Install the RDK core set once:
+Your AI CLI tool learns how to use each brick from short skills. Install the RDK core set once:
 
 ```bash
 xts alias add https://raw.githubusercontent.com/wiki/rdkcentral/xts_core/xts-core-skills.xts --name core
@@ -77,6 +81,6 @@ The list is on [Core skills](xts%E2%80%90core%E2%80%90skills).
 
 | Page | For |
 | --- | --- |
-| [Testing from the bottom up](Testing-from-the-bottom-up) | Testing in RDK, from the first test to an assistant writing the suites |
+| [Testing from the bottom up](Testing-from-the-bottom-up) | Testing in RDK, from the first test to your AI CLI tool writing the suites |
 | [Install and usage](XTS-Core-%E2%80%94-Install-&-Usage) | Every install option, the `.xts` file in full, aliases and troubleshooting |
-| [Core skills](xts%E2%80%90core%E2%80%90skills) | The skills for AI assistants, and keeping them current |
+| [Core skills](xts%E2%80%90core%E2%80%90skills) | The skills for your AI CLI tool, and keeping them current |

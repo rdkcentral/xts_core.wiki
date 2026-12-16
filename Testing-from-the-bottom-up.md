@@ -1,6 +1,6 @@
 # Testing from the bottom up
 
-For an engineer new to testing in RDK: what a test suite is, what each level checks, which tools you use, what is expected of you, and how an assistant (GitHub Copilot, Claude) writes the plan and the tests with you. The rules behind it are in [Whitepaper: Test strategy in the Brick Model](https://github.com/rdkcentral/rdk-halif-aidl/wiki/Whitepaper:-Test-strategy-in-the-Brick-Model-%E2%80%94-a-failure-becomes-a-brick-test); this guide shows how to work with them.
+For an engineer new to testing in RDK: what a test suite is, what each level checks, which tools you use, what is expected of you, and how your AI CLI tool writes the plan and the tests with you. The rules behind it are in [Whitepaper: Test strategy in the Brick Model](https://github.com/rdkcentral/rdk-halif-aidl/wiki/Whitepaper:-Test-strategy-in-the-Brick-Model-%E2%80%94-a-failure-becomes-a-brick-test); this guide shows how to work with them.
 
 Parts marked **planned** are not built yet; each links the ticket that builds it.
 
@@ -24,6 +24,15 @@ flowchart BT
         L5
     end
     code --> own --> product
+    classDef tool fill:#3d8b5f,stroke:#265a3d,color:#ffffff
+    classDef lvl4 fill:#e0a526,stroke:#a3771a,color:#1a1a1a
+    classDef person fill:#2e6db4,stroke:#1d4a7a,color:#ffffff
+    class L1,L2,L3 tool
+    class L4 lvl4
+    class L5 person
+    style code fill:#eaf5ee,stroke:#3d8b5f
+    style own fill:#fdf3dc,stroke:#a3771a
+    style product fill:#e3edf8,stroke:#2e6db4
 ```
 
 Each rung adds more around the component. Take an HDMI-CEC HAL as the example:
@@ -42,7 +51,7 @@ L1 to L3 test one component and assume nothing about any other. L4 is the first 
 
 ```mermaid
 flowchart LR
-    you(["You, CI,<br/>or an assistant"])
+    you(["You, CI,<br/>or your AI CLI tool"])
     xts["<b>xts</b><br/>one command runner"]
     tx["test.xts<br/>in the repo"]
     alloc["<b>XTS allocator</b><br/>books a device"]
@@ -55,6 +64,18 @@ flowchart LR
     xts --> host
     host -- drives --> box
     box -- writes --> res
+    classDef person fill:#2e6db4,stroke:#1d4a7a,color:#ffffff
+    classDef xts fill:#e0a526,stroke:#a3771a,color:#1a1a1a
+    classDef card fill:#fdf3dc,stroke:#a3771a,color:#1a1a1a
+    classDef tool fill:#3d8b5f,stroke:#265a3d,color:#ffffff
+    classDef brick fill:#b5482f,stroke:#7a2e1c,color:#ffffff
+    classDef store fill:#5f6b7a,stroke:#3c4550,color:#ffffff
+    class you person
+    class xts xts
+    class tx card
+    class alloc,host tool
+    class box brick
+    class res store
 ```
 
 | Tool | What it does for you |
@@ -63,7 +84,7 @@ flowchart LR
 | [ut-control](https://github.com/rdkcentral/ut-control) | Lets a test be driven and checked from outside the binary, and reads a device's profile (what this box supports). |
 | [ut-raft](https://github.com/rdkcentral/ut-raft) | Drives a suite binary's menu over the box's console, and the stimulus for L3 tests. |
 | [python_raft](https://github.com/rdkcentral/python_raft) | Racks, slots, consoles, power, remote control and capture, from one rack config. It is the master runner when a suite runs many times. |
-| [xts](https://github.com/rdkcentral/xts_core) | One way to run everything: a repo's `test.xts` names its build and test commands, and `xts <alias> <command>` runs them the same way for people, CI and assistants. |
+| [xts](https://github.com/rdkcentral/xts_core) | One way to run everything: a repo's `test.xts` names its build and test commands, and `xts <alias> <command>` runs them the same way for people, CI and your AI CLI tool. |
 | [XTS allocator](https://github.com/rdkcentral/xts_allocator_server) | Books a test device, and gives it back. |
 
 Every run writes one results file, `test-results/1`, whatever the backend or level, and prints where it is. Read it with `ut-results summary`, not by reading console output. Lands with [PR #283](https://github.com/rdkcentral/ut-core/pull/283) for [Feature: Common results: schema, -r output on both backends, results commands, flaky tests](https://github.com/rdkcentral/ut-core/issues/273).
@@ -72,15 +93,19 @@ Every run writes one results file, `test-results/1`, whatever the backend or lev
 
 ```mermaid
 flowchart TB
-    you(["You, CI or an assistant"]) -- "xts cec test l1" --> xts{{"<b>xts</b><br/>reads the card, runs the command"}}
+    you(["You, CI or your AI CLI tool"]) -- "xts cec test l1" --> xts{{"<b>xts</b><br/>reads the card, runs the command"}}
     xts --> b1["<b>HDMI-CEC brick</b><br/>card test.xts:<br/>build · test l1 · test l2"]
     xts --> b2["<b>Audio brick</b><br/>card test.xts:<br/>build · test l1 · test l3"]
     xts --> b3["<b>Allocator</b><br/>card allocator.xts:<br/>alloc · release_me"]
-    classDef brick fill:#b5482f,stroke:#7a2e1c,color:#ffffff
     class b1,b2,b3 brick
+    classDef person fill:#2e6db4,stroke:#1d4a7a,color:#ffffff
+    classDef xts fill:#e0a526,stroke:#a3771a,color:#1a1a1a
+    class you person
+    class xts xts
+    classDef brick fill:#b5482f,stroke:#7a2e1c,color:#ffffff
 ```
 
-Every brick is built and tested its own way: one uses `make`, another a Python script, a third needs a box booked first. Each brick carries a card, its `.xts` file, that names its commands in plain words and says what each one runs. xts reads the card and runs the command. You learn one tool, not one per brick, and you, CI and an assistant all run a brick the same way.
+Every brick is built and tested its own way: one uses `make`, another a Python script, a third needs a box booked first. Each brick carries a card, its `.xts` file, that names its commands in plain words and says what each one runs. xts reads the card and runs the command. You learn one tool, not one per brick, and you, CI and your AI CLI tool all run a brick the same way.
 
 A card is a short YAML file:
 
@@ -122,23 +147,31 @@ xts checks once a day that the cards you hold are still current, and tells you w
 
 ```mermaid
 flowchart TD
-    A["1 · Spec<br/><i>assistant drafts it</i>"] --> B{"2 · Review<br/><i>you approve it</i>"}
+    A["1 · Spec<br/><i>AI CLI tool drafts it</i>"] --> B{"2 · Review<br/><i>you approve it</i>"}
     B -- changes --> A
     B -- approved --> C["3 · Scaffold<br/><i>xts ut scaffold</i>"]
-    C --> D["4 · Fill in the tests<br/><i>assistant writes, you review</i>"]
+    C --> D["4 · Fill in the tests<br/><i>AI CLI tool writes, you review</i>"]
     D --> E["5 · Check<br/><i>xts ut spec check</i>"]
     E -- gaps --> D
     E -- complete --> F["6 · Run<br/><i>xts ut test</i>"]
     F -- fails --> D
     F -- passes --> G(["Pull request"])
+    classDef ai fill:#7b4fb3,stroke:#4f2f78,color:#ffffff
+    classDef person fill:#2e6db4,stroke:#1d4a7a,color:#ffffff
+    classDef tool fill:#3d8b5f,stroke:#265a3d,color:#ffffff
+    classDef xts fill:#e0a526,stroke:#a3771a,color:#1a1a1a
+    class A,D ai
+    class B,G person
+    class C,E tool
+    class F xts
 ```
 
 | Step | What happens | Done by | Status |
 | --- | --- | --- | --- |
-| 1. Spec | A test spec (`test-spec.yaml`) lists every behaviour to test, each with an ID, a level and where it came from: the interface documentation, the interface itself, or what the running code was seen to do. | An assistant, from the docs, headers and code | **Planned:** [Feature: Test spec: format, generation skill and spec check](https://github.com/rdkcentral/ut-core/issues/285) |
+| 1. Spec | A test spec (`test-spec.yaml`) lists every behaviour to test, each with an ID, a level and where it came from: the interface documentation, the interface itself, or what the running code was seen to do. | Your AI CLI tool, from the docs, headers and code | **Planned:** [Feature: Test spec: format, generation skill and spec check](https://github.com/rdkcentral/ut-core/issues/285) |
 | 2. Review | You read the spec. A behaviour taken only from running code is unapproved until you confirm it is what the specification wants, not a bug being written down as correct. | You | |
 | 3. Scaffold | Folders, `test.xts`, empty suites and tests named after the behaviour IDs, and mocks for L1. L4 is written into its own repository. Running it again never overwrites a test you filled in. | A script | **Planned:** [Feature: Scaffold test suites and mocks from a test spec](https://github.com/rdkcentral/ut-core/issues/286) |
-| 4. Fill in | Each empty test gets its steps and checks, from the behaviour in the spec. | An assistant, then you | |
+| 4. Fill in | Each empty test gets its steps and checks, from the behaviour in the spec. | Your AI CLI tool, then you | |
 | 5. Check | Every behaviour has a test at its level, and every test has a behaviour. | A script | **Planned:** [#285](https://github.com/rdkcentral/ut-core/issues/285) |
 | 6. Run | Build and run the suites; the results file says what passed. | xts | Available through each repo's `test.xts` |
 
@@ -146,13 +179,19 @@ The spec is the plan. A reviewer reads the spec to see what is tested and why, r
 
 Until steps 1, 3 and 5 land, start from the [test specification templates](https://github.com/rdkcentral/ut-core/tree/develop/docs/pages) and [`scripts/autogenerate_skeletons.sh`](https://github.com/rdkcentral/ut-core/blob/develop/scripts/autogenerate_skeletons.sh), which makes empty suites from a header.
 
-## Working with an assistant
+## Working with your AI CLI tool
 
 ```mermaid
 sequenceDiagram
+    box rgb(227,237,248) You
     actor You
-    participant AI as Assistant<br/>(Copilot or Claude)
+    end
+    box rgb(238,230,248) Your AI CLI tool
+    participant AI as AI CLI tool
+    end
+    box rgb(253,243,220) Scripts, through xts
     participant X as xts
+    end
     You->>AI: Write the test spec for this module
     AI->>AI: reads docs, headers, code<br/>(the ut-spec skill)
     AI-->>You: test-spec.yaml
@@ -165,16 +204,16 @@ sequenceDiagram
     X-->>You: gaps, results file
 ```
 
-The assistant does the work that needs judgement: reading what a module is for and writing checks for it. The scripts do the work that must come out the same every time: layout, mocks, checking and running. xts never calls an assistant itself, so it works with whichever one you already use, already signed in.
+Your AI CLI tool does the work that needs judgement: reading what a module is for and writing checks for it. The scripts do the work that must come out the same every time: layout, mocks, checking and running. xts never calls an AI itself, so it works with whichever AI CLI tool you already use, already signed in.
 
-| The assistant does | You do |
+| Your AI CLI tool does | You do |
 | --- | --- |
 | Drafts the spec from the documentation, headers and code | Approve every behaviour taken from running code |
 | Fills in the tests from the spec | Read each test against its behaviour: does it check what the spec says? |
 | Runs the suites through xts and reads the results file | Decide whether a failure is the test or the code |
 | Explains a failure | Own the pull request |
 
-Your assistant learns how through skills: short instructions it loads when the task needs them. Install the core set once:
+Your AI CLI tool learns how through skills: short instructions it loads when the task needs them. Install the core set once:
 
 ```bash
 xts alias add https://raw.githubusercontent.com/wiki/rdkcentral/xts_core/xts-core-skills.xts --name core
@@ -192,6 +231,12 @@ flowchart LR
     T["L1 test"] --> C["Component<br/>under test"]
     C --> M["Mock of what it calls<br/>(driver, library, other HAL)"]
     T -. "sets return values,<br/>checks the calls" .-> M
+    classDef tool fill:#3d8b5f,stroke:#265a3d,color:#ffffff
+    classDef brick fill:#b5482f,stroke:#7a2e1c,color:#ffffff
+    classDef mock fill:#e4e7eb,stroke:#5f6b7a,stroke-dasharray:4 3,color:#1a1a1a
+    class T tool
+    class C brick
+    class M mock
 ```
 
 At L1 a component is tested on its own, so what it calls is replaced by a mock. A mock returns what the test tells it to, and records how it was called, so the test can check the component called it correctly.
