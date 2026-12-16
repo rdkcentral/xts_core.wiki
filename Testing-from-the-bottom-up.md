@@ -41,11 +41,13 @@ Each rung adds more around the component. Take an HDMI-CEC HAL as the example:
 | --- | --- | --- | --- | --- |
 | L1 | Each function, with valid, invalid and limit values | `open()` with a null handle fails as documented | The component's engineers | Every build that touches the component |
 | L2 | The component as a module | Open, add a logical address, send a message, close | The component's engineers | Every build that touches the component |
-| L3 | A reaction to an outside stimulus | A TV on the other end of the cable answers a poll | The component's engineers, driving the stimulus through ut-raft | Every build that touches the component, on a box with the stimulus |
+| L3 | A reaction to an outside stimulus | A TV on the other end of the cable answers a poll; a decoder plays a pre-generated test stream | The component's engineers, driving the stimulus through ut-raft | Every build that touches the component, on a box with the stimulus |
 | L4 | Components together | CEC and the display HAL agree on what is connected | The group's or layer's engineers | When a component of the group changes version, and at release |
 | L5 | What the customer sees | The TV switches input when the box wakes | Image assembly | At the wall and product gates |
 
-L1 to L3 test one component and assume nothing about any other. L4 is the first level where components meet, so an L4 suite tests more than one repository and lives in its own.
+L1 to L3 test one component and assume nothing about any other. L4 is the first level where components meet, so an L4 suite tests more than one repository and lives in its own. The audio and video L4 suites live in [rdkcentral/rdk-halif-test-L4-Vendor](https://github.com/rdkcentral/rdk-halif-test-L4-Vendor).
+
+Media tests at L3 and L4 play pre-generated test streams, so every box plays the same input and the expected frame counts are known in advance. The streams are made by the stream generator in [rdkcentral/rdk-halif-aidl-unified-vts](https://github.com/rdkcentral/rdk-halif-aidl-unified-vts/blob/main/tools/Stream_Generator.py) (`tools/Stream_Generator.py`), which also makes the error streams. Each suite's `streams_config` files name the streams it plays.
 
 ## The tools
 
@@ -257,7 +259,8 @@ From L2 up the real components are used, so no mocks.
 | Assertion | The line that decides pass or fail: `UT_ASSERT_EQUAL(result, 0)`. |
 | Test spec | The plan: every behaviour to test, with its ID, level and source. |
 | Mock | A stand-in for something the component calls, controlled by the test. |
-| Stimulus | Something outside the box an L3 test needs: a key press, a cable, a signal. |
+| Stimulus | Something outside the box an L3 test needs: a key press, a cable, a signal, a test stream. |
+| Test stream | A pre-generated audio or video file with known frame counts, played by L3 and L4 media tests. |
 | Profile | A file saying what a particular device supports, read by the tests so one suite works on every device. |
 | Coverage | Which lines of the code the tests ran. It shows what no test reached, not whether the tests are right. |
 | Brick | A built, versioned component; see [Whitepaper: The Brick Model](https://github.com/rdkcentral/rdk-halif-aidl/wiki/Whitepaper:-The-Brick-Model-%E2%80%94-how-the-RDK-stack-is-built,-versioned,-tested-and-released). |
