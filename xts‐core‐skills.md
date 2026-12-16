@@ -23,7 +23,7 @@ xts core skills update
 
 Your choices are kept in `~/.config/xts/core-skills.list`, one `name link-or-folder` (or `name off`) per line, so updates never undo them. A folder you edit counts as moved, so `update` copies your changes in. A skill folder that xts did not install is never overwritten.
 
-**Knowing when to update.** `xts core check` prints each skill that has moved or is missing, and nothing when all are current. xts versions with the daily update check ([#107](https://github.com/rdkcentral/xts_core/issues/107)) run it for you once a day and show the result on any xts command.
+**Knowing when to update.** `xts core check` prints each skill that has moved or is missing, and nothing when all are current. `xts alias list --check` runs it, with every other alias's check. The daily update check ([#107](https://github.com/rdkcentral/xts_core/issues/107)) runs no alias code: it tells you when the card itself has changed, and `xts alias refresh core` picks that up.
 
 ## The core set
 

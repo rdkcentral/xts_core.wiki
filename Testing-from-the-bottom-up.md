@@ -222,7 +222,7 @@ xts alias add https://raw.githubusercontent.com/wiki/rdkcentral/xts_core/xts-cor
 xts core skills install
 ```
 
-xts tells you, once a day, when an installed skill has moved on; `xts core skills update` brings it up to date. The list is on the [core skills page](https://github.com/rdkcentral/xts_core/wiki/xts%E2%80%90core%E2%80%90skills). The ut-core skills are **planned:** [Task: Agent skills: ut-core and rdk-engineering](https://github.com/rdkcentral/ut-core/issues/284).
+`xts core check` tells you when an installed skill has moved on; `xts core skills update` brings it up to date. The list is on the [core skills page](https://github.com/rdkcentral/xts_core/wiki/xts%E2%80%90core%E2%80%90skills). The ut-core skills are **planned:** [Task: Agent skills: ut-core and rdk-engineering](https://github.com/rdkcentral/ut-core/issues/284).
 
 Ask in plain words, and name the module: "Write the test spec for the HDMI-CEC HAL in this repo", "Fill in the L1 tests for `open` and `close` from the spec", "Run the L1 suite and tell me what failed".
 
