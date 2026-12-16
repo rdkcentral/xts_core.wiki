@@ -50,6 +50,6 @@ xts        https://github.com/rdkcentral/xts_core/tree/develop/skills/xts
 ut-raft    https://github.com/rdkcentral/ut-raft/pull/70
 ```
 
-The link can be a branch or tag (`/tree/<ref>`, optionally followed by the skill's folder), a pull request (`/pull/<n>`), or just the repo (its default branch). The folder is `skills/<name>` unless the link names another. A PR link pulls the PR's code, so a skill can be tried before it merges; when the PR merges, change its line to the `develop` link.
+The link can be on GitHub or on Forgejo or Gitea: a branch or tag (`/tree/<ref>` on GitHub, `/src/branch/<ref>` or `/src/tag/<ref>` on Forgejo, optionally followed by the skill's folder), a pull request (`/pull/<n>` or `/pulls/<n>`), or just the repo (its default branch). Code is fetched with git, so private repos work with the access you already have; a link that needs a login over https is tried over SSH too. The folder is `skills/<name>` unless the link names another. A PR link pulls the PR's code, so a skill can be tried before it merges; when the PR merges, change its line to the `develop` link.
 
 To add a skill, add its line, then `xts alias refresh core`.

@@ -1,10 +1,16 @@
 # Core agent skills for RDK work: the things every RDK engineer's agent
 # should know. The list below is one line per skill: its name and a
-# GitHub link to where it comes from. The link can be:
+# link to where it comes from, on GitHub or on Forgejo or Gitea:
 #   a branch or tag   https://github.com/<owner>/<repo>/tree/<ref>[/<folder>]
+#                     https://<host>/<owner>/<repo>/src/branch/<ref>[/<folder>]
+#                     https://<host>/<owner>/<repo>/src/tag/<ref>[/<folder>]
 #   a pull request    https://github.com/<owner>/<repo>/pull/<n>
-#   the repo          https://github.com/<owner>/<repo>  (its default branch)
-# The skill's folder is skills/<name> unless the tree link names another.
+#                     https://<host>/<owner>/<repo>/pulls/<n>
+#   the repo          https://<host>/<owner>/<repo>  (its default branch)
+# The skill's folder is skills/<name> unless the link names another.
+# Code is fetched with git, so private repos work with the access git
+# already has (credential helpers, url.insteadOf rewrites, SSH keys); a
+# web link that needs a login over https is tried over SSH as well.
 # A PR link pulls the PR's code, so a skill can be tried before it merges;
 # point the line at develop once the PR has merged.
 #   xts alias add https://raw.githubusercontent.com/wiki/rdkcentral/xts_core/xts-core-skills.xts --name core
@@ -26,16 +32,18 @@
 
 x-lib: &lib |
   mkdir -p "${TMPDIR:-/tmp}" && cat > "${TMPDIR:-/tmp}/xts-core-skills.$(id -u).sh" <<'LIB'
+  # never stop to ask for a password: a repo git cannot reach is reported
+  export GIT_TERMINAL_PROMPT=0
   published() { grep -v '^#' <<'LIST' | grep .
   # name     where it comes from
   xts        https://github.com/rdkcentral/xts_core/tree/develop/skills/xts
   ut-raft    https://github.com/rdkcentral/ut-raft/pull/70
   LIST
   }
-  # the user's own choices: "name link-or-dir" or "name off"
+  # the user own choices: "name link-or-dir" or "name off"
   ovfile() { echo "${XDG_CONFIG_HOME:-$HOME/.config}/xts/core-skills.list"; }
   overrides() { [ -f "$(ovfile)" ] && grep -v '^[[:space:]]*#' "$(ovfile)" | grep . ; true; }
-  # the published list with the user's choices laid over it
+  # the published list with the user choices laid over it
   list() {
     { published | sed 's/^/p /'; overrides | sed 's/^/u /'; } | awk '
       { n=$2; v[n]=$3; if (!(n in seen)) { seen[n]=1; order[++c]=n } }
@@ -54,19 +62,27 @@ x-lib: &lib |
     esac
   }
   # name + link -> "repo ref folder"; ref is a branch, tag, pull/<n> or HEAD
+  # repo is the clone URL, https://<host>/<owner>/<repo>, or "local"
   where() {
     case "$2" in /*) echo "local $2 ."; return;; esac
-    name=$1; p=${2#https://github.com/}; p=${p%/}
-    repo=$(echo "$p" | cut -d/ -f1-2); rest=$(echo "$p" | cut -s -d/ -f3-)
+    name=$1; u=${2%/}; host=$(echo "$u" | cut -d/ -f3); p=${u#https://$host/}
+    repo="https://$host/$(echo "$p" | cut -d/ -f1-2)"; repo=${repo%.git}
+    # a private repo may be reachable only over SSH (git@host:owner/repo),
+    # which the git and SSH config of the user then take care of
+    if ! git ls-remote "$repo" HEAD >/dev/null 2>&1; then
+      ssh="git@$host:${repo#https://$host/}.git"
+      git ls-remote "$ssh" HEAD >/dev/null 2>&1 && repo=$ssh
+    fi
+    rest=$(echo "$p" | cut -s -d/ -f3-)
     case "$rest" in
       "") echo "$repo HEAD skills/$name";;
-      pull/*) echo "$repo pull/$(echo "$rest" | cut -d/ -f2) skills/$name";;
-      tree/*)
+      pull/*|pulls/*) echo "$repo pull/$(echo "$rest" | cut -d/ -f2) skills/$name";;
+      tree/*|src/branch/*|src/tag/*)
         # a branch can hold slashes (feature/x): take the longest leading
         # part of the path that the repo has as a branch or tag
-        segs=${rest#tree/}; s=$segs
+        segs=${rest#tree/}; segs=${segs#src/branch/}; segs=${segs#src/tag/}; s=$segs
         while :; do
-          if [ -n "$(git ls-remote "https://github.com/$repo" "refs/heads/$s" "refs/tags/$s" 2>/dev/null)" ]; then
+          if [ -n "$(git ls-remote "$repo" "refs/heads/$s" "refs/tags/$s" 2>/dev/null)" ]; then
             f=${segs#"$s"}; f=${f#/}; echo "$repo $s ${f:-skills/$name}"; return
           fi
           case "$s" in */*) s=${s%/*};; *) break;; esac
@@ -85,8 +101,8 @@ x-lib: &lib |
     [ "$1" = local ] && { [ -f "$2/SKILL.md" ] && (cd "$2" && find . -type f ! -name .source | LC_ALL=C sort | xargs sha1sum) | sha1sum | cut -c1-40; return; }
     r=$(gitref "$2")
     case "$r" in
-      refs/*|HEAD) git ls-remote "https://github.com/$1" "$r" 2>/dev/null | awk 'NR==1{print $1}';;
-      *) git ls-remote "https://github.com/$1" "refs/tags/$r" "refs/tags/$r^{}" "refs/heads/$r" 2>/dev/null \
+      refs/*|HEAD) git ls-remote "$1" "$r" 2>/dev/null | awk 'NR==1{print $1}';;
+      *) git ls-remote "$1" "refs/tags/$r" "refs/tags/$r^{}" "refs/heads/$r" 2>/dev/null \
            | awk '/\^\{\}$/{t=$1} NR==1{f=$1} END{print (t?t:f)}';;
     esac
   }
@@ -116,7 +132,11 @@ x-lib: &lib |
     if [ "$repo" = local ]; then
       mkdir -p "$tmp/x" && cp -R "$ref" "$tmp/x/skill" && path=skill
     else
-      curl -fsSL "https://codeload.github.com/$repo/tar.gz/$sha" | tar -xz -C "$tmp"
+      # fetch just that ref with git, so any host and its access work
+      git init -q "$tmp/x" && git -C "$tmp/x" fetch -q --depth 1 "$repo" "$(gitref "$ref")" \
+        && git -C "$tmp/x" checkout -q FETCH_HEAD \
+        && sha=$(git -C "$tmp/x" rev-parse FETCH_HEAD^{commit}) \
+        || { echo "$name: cannot fetch $repo $ref" >&2; rm -rf "$tmp"; return 1; }
     fi
     [ -f "$tmp"/*/"$path/SKILL.md" ] || { echo "no SKILL.md at $repo $ref $path" >&2; rm -rf "$tmp"; return 1; }
     for t in $(targets); do
