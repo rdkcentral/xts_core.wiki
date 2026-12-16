@@ -30,9 +30,9 @@ flowchart BT
     class L1,L2,L3 tool
     class L4 lvl4
     class L5 person
-    style code fill:#eaf5ee,stroke:#3d8b5f
-    style own fill:#fdf3dc,stroke:#a3771a
-    style product fill:#e3edf8,stroke:#2e6db4
+    style code fill:#3d8b5f2e,stroke:#3d8b5f
+    style own fill:#e0a5262e,stroke:#a3771a
+    style product fill:#2e6db42e,stroke:#2e6db4
 ```
 
 Each rung adds more around the component. Take an HDMI-CEC HAL as the example:
