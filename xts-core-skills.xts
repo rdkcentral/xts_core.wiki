@@ -69,7 +69,7 @@ x-lib: &lib |
   # repo is the clone URL, https://<host>/<owner>/<repo>, or "local"
   where() {
     case "$2" in /*) echo "local $2 ."; return;; esac
-    name=$1; u=${2%/}; host=$(echo "$u" | cut -d/ -f3); p=${u#https://$host/}
+    name=$1; u=${2%/}; scheme=${u%%://*}; host=$(echo "$u" | cut -d/ -f3); p=${u#$scheme://$host/}
     # GitLab puts /-/ between a project (in nested groups) and the rest
     case "$p" in
       */-/*) proj=${p%%/-/*}; rest=${p#*/-/};;
@@ -77,12 +77,17 @@ x-lib: &lib |
          # anything else after owner/repo is a GitLab project in nested groups
          case "$rest" in ""|tree/*|pull/*|pulls/*|src/*) ;; *) proj=$p; rest="";; esac;;
     esac
-    repo="https://$host/$proj"; repo=${repo%.git}
+    repo="$scheme://$host/$proj"; repo=${repo%.git}
     # a private repo may be reachable only over SSH (git@host:owner/repo),
     # which the git and SSH config of the user then take care of
     if ! git ls-remote "$repo" HEAD >/dev/null 2>&1; then
-      ssh="git@$host:${repo#https://$host/}.git"
-      git ls-remote "$ssh" HEAD >/dev/null 2>&1 && repo=$ssh
+      ssh="git@${host%%:*}:${proj%.git}.git"
+      # never wait at an SSH prompt; keep any SSH command the user set
+      if [ -z "$(git config core.sshCommand)" ] && [ -z "${GIT_SSH_COMMAND:-}" ]; then
+        GIT_SSH_COMMAND="ssh -o BatchMode=yes" git ls-remote "$ssh" HEAD >/dev/null 2>&1 && repo=$ssh
+      else
+        git ls-remote "$ssh" HEAD >/dev/null 2>&1 && repo=$ssh
+      fi
     fi
     case "$rest" in
       "") echo "$repo HEAD skills/$name";;

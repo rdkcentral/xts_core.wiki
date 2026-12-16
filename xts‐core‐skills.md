@@ -53,3 +53,14 @@ ut-raft    https://github.com/rdkcentral/ut-raft/pull/70
 The link can be on GitHub, GitLab, or Forgejo or Gitea: a branch or tag (`/tree/<ref>` on GitHub, `/-/tree/<ref>` on GitLab, `/src/branch/<ref>` or `/src/tag/<ref>` on Forgejo, optionally followed by the skill's folder), a pull or merge request (`/pull/<n>`, `/-/merge_requests/<n>` or `/pulls/<n>`), or just the repo (its default branch). To install one skill from a request: `xts core skills install xts@pull/111`, or `name@mr/<n>` on GitLab. Code is fetched with git, so private repos work with the access you already have; a link that needs a login over https is tried over SSH too. The folder is `skills/<name>` unless the link names another. A PR link pulls the PR's code, so a skill can be tried before it merges; when the PR merges, change its line to the `develop` link.
 
 To add a skill, add its line, then `xts alias refresh core`.
+
+## Testing the card
+
+[xts-core-skills-test-forgejo.sh](https://raw.githubusercontent.com/wiki/rdkcentral/xts_core/xts-core-skills-test-forgejo.sh) starts a throwaway Forgejo in Docker, sets up repos with a branch, a branch with a slash, a tag, a pull request and a private repo, and runs every link form through the card: install, status, check, update, and unreachable cases. The server is removed when the run ends, so every run starts clean, and nothing touches anyone's own hosts. It needs Docker and xts, and takes about 20 seconds:
+
+```bash
+./xts-core-skills-test-forgejo.sh xts-core-skills.xts
+```
+
+It prints one line per check and a summary, and exits 0 when the run completed; read the summary for the result.
+
