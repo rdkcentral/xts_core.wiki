@@ -11,6 +11,18 @@ xts core skills install xts@pull/111  # one, from a pull request
 
 Skills go into `~/.agents/skills`, and into your AI CLI tool's own skills folder where it keeps one. Each copy records the commit it came from.
 
+**Using your own.** Any core skill can be replaced with your own copy, from a link or a folder on your machine, and you can add skills of your own the same way:
+
+```bash
+xts core skills use xts ~/my-skills/xts   # your copy instead of ours
+xts core skills use ut-raft off           # skip one
+xts core skills use team-rules https://github.com/<you>/<repo>/tree/develop/skills/team-rules  # add one
+xts core skills reset xts                 # back to ours (reset alone: all)
+xts core skills update
+```
+
+Your choices are kept in `~/.config/xts/core-skills.list`, one `name link-or-folder` (or `name off`) per line, so updates never undo them. A folder you edit counts as moved, so `update` copies your changes in. A skill folder that xts did not install is never overwritten.
+
 **Knowing when to update.** `xts core check` prints each skill that has moved or is missing, and nothing when all are current. xts versions with the daily update check ([#107](https://github.com/rdkcentral/xts_core/issues/107)) run it for you once a day and show the result on any xts command.
 
 ## The core set
