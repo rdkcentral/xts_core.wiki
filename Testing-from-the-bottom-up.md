@@ -185,13 +185,13 @@ Until steps 1, 3 and 5 land, start from the [test specification templates](https
 
 ```mermaid
 sequenceDiagram
-    box rgb(227,237,248) You
+    box rgba(46,109,180,0.22) You
     actor You
     end
-    box rgb(238,230,248) Your AI CLI tool
+    box rgba(123,79,179,0.22) Your AI CLI tool
     participant AI as AI CLI tool
     end
-    box rgb(253,243,220) Scripts, through xts
+    box rgba(224,165,38,0.22) Scripts, through xts
     participant X as xts
     end
     You->>AI: Write the test spec for this module
