@@ -154,7 +154,7 @@ The core skills are what every RDK engineer's AI CLI tool should know, the xts s
 flowchart LR
     core["<b>ut-core skills/core.xts</b><br/>one line per skill:<br/>name + link"]
     mine["<b>~/.config/xts/core-skills.list</b><br/>your own copies,<br/>skips and additions"]
-    xts{{"<b>xts core skills install</b><br/>fetches each with git"}}
+    xts{{"<b>core setup</b><br/>fetches skills with git"}}
     s1["xts_core<br/>skills/xts"]
     s2["ut-raft<br/>pull/70"]
     s3["your repo<br/>or folder"]
@@ -180,25 +180,13 @@ flowchart LR
 ```
 
 ```bash
-xts alias add https://raw.githubusercontent.com/rdkcentral/ut-core/develop/skills/core.xts --name core --yes  # add the alias and install them all
-xts core skills install               # all again, from their listed links
-xts core skills status                # each skill: ok, moved, missing or unreachable
-xts core check                        # print each skill that has moved or is missing
-xts core skills update                # update only what has moved or is missing
-xts core skills install xts@2.1.0     # one, at another tag or branch
-xts core skills install xts@pull/111  # one, from a pull request
+xts alias add https://raw.githubusercontent.com/rdkcentral/ut-core/develop/skills/core.xts --name core --yes
 ```
 
-Skills go into `~/.agents/skills`, and into your AI CLI tool's own skills folder where it keeps one. Each copy records the commit it came from. The core card names `skills update` as its setup command, so adding the alias installs the set, and `xts alias refresh core` installs any skills added since. Without `--yes`, xts asks first; with an xts older than [#122](https://github.com/rdkcentral/xts_core/issues/122), run `xts core skills install` yourself.
+Skills go into `~/.agents/skills` and, where supported, your AI CLI tool's own skills folder. Each copy records where it came from.
 
-**Using your own.** Any core skill can be replaced with your own copy, from a link or a folder on your machine, and you can add skills of your own the same way:
+The core card's automatic setup is pending [ut-core #307](https://github.com/rdkcentral/ut-core/pull/307). Until it merges, or if your xts does not support setup commands, run `xts core skills install` after adding the alias. Once available, adding or refreshing the alias offers to run `skills update`; `--yes` runs it without asking. Without a terminal and without `--yes`, xts prints the command instead.
 
-```bash
-xts core skills use xts ~/my-skills/xts   # your copy instead of ours
-xts core skills use ut-raft off           # skip one
-xts core skills use team-rules https://github.com/<you>/<repo>/tree/develop/skills/team-rules  # add one
-xts core skills reset xts                 # back to ours (reset alone: all)
-xts core skills update
-```
+You can run `xts core skills install` more than once. It fetches the listed skills again and replaces copies it installed before, so local edits in those copies are overwritten. It leaves skill folders it did not install alone and honours your choices in `~/.config/xts/core-skills.list`. For routine refreshes, `xts core skills update` only installs missing skills and updates those that have moved.
 
-Your choices are kept in `~/.config/xts/core-skills.list`, one `name link-or-folder` (or `name off`) per line, so updates never undo them. A folder you edit counts as moved, so `update` copies your changes in. A skill folder that xts did not install is never overwritten.
+For status, installing individual versions, and using your own skills, run `xts core skills --help`.
