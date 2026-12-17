@@ -218,11 +218,11 @@ Your AI CLI tool does the work that needs judgement: reading what a module is fo
 Your AI CLI tool learns how through skills: short instructions it loads when the task needs them. Install the core set once:
 
 ```bash
-xts alias add https://raw.githubusercontent.com/wiki/rdkcentral/xts_core/xts-core-skills.xts --name core
+xts alias add https://raw.githubusercontent.com/rdkcentral/ut-core/develop/skills/core.xts --name core
 xts core skills install
 ```
 
-`xts core check` tells you when an installed skill has moved on; `xts core skills update` brings it up to date. The list is on the [core skills page](https://github.com/rdkcentral/xts_core/wiki/xts%E2%80%90core%E2%80%90skills). The ut-core skills are **planned:** [Task: Agent skills: ut-core and rdk-engineering](https://github.com/rdkcentral/ut-core/issues/284).
+`xts core check` tells you when an installed skill has moved on; `xts core skills update` brings it up to date. The set lives in [ut-core's skills](https://github.com/rdkcentral/ut-core/tree/develop/skills); how to install, update and use your own is on the [core skills page](https://github.com/rdkcentral/xts_core/wiki/xts%E2%80%90core%E2%80%90skills). The ut-core skills are **planned:** [Task: Agent skills: ut-core and rdk-engineering](https://github.com/rdkcentral/ut-core/issues/284).
 
 Ask in plain words, and name the module: "Write the test spec for the HDMI-CEC HAL in this repo", "Fill in the L1 tests for `open` and `close` from the spec", "Run the L1 suite and tell me what failed".
 
