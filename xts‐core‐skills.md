@@ -2,7 +2,70 @@ xts is a framework for commands. You write the commands a project needs in a `.x
 
 This page covers what xts gives you, and the skills that teach your AI CLI tool to use it.
 
+```mermaid
+flowchart LR
+    you(["You, CI or<br/>your AI CLI tool"]) -- "xts cec build debug -j8" --> xts{{"<b>xts</b><br/>finds the alias,<br/>walks the menu"}}
+    xts -- reads --> card["<b>build.xts</b><br/>build<br/>├ debug<br/>└ clean"]
+    xts -- runs --> run["make#nbsp;DEBUG=1#nbsp;#8209;j8<br/><i>in your current directory</i>"]
+    classDef person fill:#2e6db4,stroke:#1d4a7a,color:#ffffff
+    classDef xts fill:#e0a526,stroke:#a3771a,color:#1a1a1a
+    classDef card fill:#fdf3dc,stroke:#a3771a,color:#1a1a1a
+    classDef tool fill:#3d8b5f,stroke:#265a3d,color:#ffffff
+    classDef brick fill:#b5482f,stroke:#7a2e1c,color:#ffffff
+    classDef store fill:#5f6b7a,stroke:#3c4550,color:#ffffff
+    class you person
+    class xts xts
+    class card card
+    class run tool
+```
+
+## One framework, many jobs
+
+```mermaid
+flowchart TB
+    xts{{"<b>xts</b><br/>one way to run commands"}}
+    xts --> t["<b>test.xts</b><br/>test core · test list"]
+    xts --> b["<b>build.xts</b><br/>build debug · build clean"]
+    xts --> a["<b>allocator</b><br/>book a box · release it"]
+    xts --> k["<b>core.xts</b><br/>skills install · update · use"]
+    t --> tt["pytest, ut-core suites"]
+    b --> bb["make, cmake, sc docker"]
+    a --> aa["the allocator server"]
+    k --> kk["git, into your skills folder"]
+    classDef person fill:#2e6db4,stroke:#1d4a7a,color:#ffffff
+    classDef xts fill:#e0a526,stroke:#a3771a,color:#1a1a1a
+    classDef card fill:#fdf3dc,stroke:#a3771a,color:#1a1a1a
+    classDef tool fill:#3d8b5f,stroke:#265a3d,color:#ffffff
+    classDef brick fill:#b5482f,stroke:#7a2e1c,color:#ffffff
+    classDef store fill:#5f6b7a,stroke:#3c4550,color:#ffffff
+    class xts xts
+    class t,b,a,k card
+    class tt,bb,aa,kk tool
+```
+
+Each card is only YAML naming commands; what the commands do is up to the card. The same handful of xts commands (`alias`, `--help`, `validate`) work on all of them.
+
 ## A command file
+
+```mermaid
+flowchart LR
+    g["<b>build:</b><br/>a group:<br/>becomes a menu"]
+    c1["<b>debug:</b><br/>command: make#nbsp;DEBUG=1#nbsp;$@<br/>passthrough: true"]
+    c2["<b>clean:</b><br/>command: a list"]
+    r1(["xts#nbsp;cec#nbsp;build#nbsp;debug#nbsp;#8209;j8<br/>runs<br/>make#nbsp;DEBUG=1#nbsp;#8209;j8"])
+    r2(["xts#nbsp;cec#nbsp;build#nbsp;clean<br/>runs<br/>make#nbsp;clean, then rm#nbsp;#8209;rf#nbsp;out"])
+    g --> c1 --> r1
+    g --> c2 --> r2
+    classDef person fill:#2e6db4,stroke:#1d4a7a,color:#ffffff
+    classDef xts fill:#e0a526,stroke:#a3771a,color:#1a1a1a
+    classDef card fill:#fdf3dc,stroke:#a3771a,color:#1a1a1a
+    classDef tool fill:#3d8b5f,stroke:#265a3d,color:#ffffff
+    classDef brick fill:#b5482f,stroke:#7a2e1c,color:#ffffff
+    classDef store fill:#5f6b7a,stroke:#3c4550,color:#ffffff
+    class g xts
+    class c1,c2 card
+    class r1,r2 tool
+```
 
 ```yaml
 build:
@@ -29,6 +92,30 @@ The full example is [examples/hello_world.xts](https://github.com/rdkcentral/xts
 ## Aliases
 
 xts runs a file only through an alias, so every run names its project. The alias can come from a URL, a file, or a folder of `.xts` files:
+
+```mermaid
+flowchart LR
+    url["A URL<br/>https://…/tools.xts"] --> add
+    f["A file<br/>./build.xts"] --> add
+    dir["A folder<br/>./cards/*.xts"] --> add
+    add{{"<b>xts alias add</b>"}} --> cache[("Your copy<br/>~/.xts/cache")]
+    add --> names["Alias names<br/>cec · tools · team/&lt;file&gt;"]
+    names --> runit(["xts &lt;name&gt; …"])
+    cache --> runit
+    refresh{{"<b>xts alias refresh</b>"}} -. fetches or copies again .-> cache
+    url -. source .-> refresh
+    classDef person fill:#2e6db4,stroke:#1d4a7a,color:#ffffff
+    classDef xts fill:#e0a526,stroke:#a3771a,color:#1a1a1a
+    classDef card fill:#fdf3dc,stroke:#a3771a,color:#1a1a1a
+    classDef tool fill:#3d8b5f,stroke:#265a3d,color:#ffffff
+    classDef brick fill:#b5482f,stroke:#7a2e1c,color:#ffffff
+    classDef store fill:#5f6b7a,stroke:#3c4550,color:#ffffff
+    class url,f,dir card
+    class add,refresh xts
+    class cache store
+    class names tool
+    class runit person
+```
 
 ```bash
 xts alias add ./build.xts --name cec            # a file
@@ -61,6 +148,35 @@ Install it with the core set below, or copy the folder into `~/.agents/skills/`.
 ## The core skills
 
 The core skills are what every RDK engineer's AI CLI tool should know, the xts skill among them. They install with xts, from a command file kept in ut-core, the source of truth for the set: [skills/core.xts](https://github.com/rdkcentral/ut-core/blob/develop/skills/core.xts). The set, what each teaches, and how to add one are in [ut-core's skills README](https://github.com/rdkcentral/ut-core/tree/develop/skills).
+
+```mermaid
+flowchart LR
+    core["<b>ut-core skills/core.xts</b><br/>one line per skill:<br/>name + link"]
+    mine["<b>~/.config/xts/core-skills.list</b><br/>your own copies,<br/>skips and additions"]
+    xts{{"<b>xts core skills install</b><br/>fetches each with git"}}
+    s1["xts_core<br/>skills/xts"]
+    s2["ut-raft<br/>pull/70"]
+    s3["your repo<br/>or folder"]
+    dest[("~/.agents/skills<br/>+ your AI CLI tool's folder")]
+    agent(["Your AI CLI tool"])
+    core --> xts
+    mine -- wins over --> xts
+    s1 --> xts
+    s2 --> xts
+    s3 --> xts
+    xts --> dest --> agent
+    classDef person fill:#2e6db4,stroke:#1d4a7a,color:#ffffff
+    classDef xts fill:#e0a526,stroke:#a3771a,color:#1a1a1a
+    classDef card fill:#fdf3dc,stroke:#a3771a,color:#1a1a1a
+    classDef tool fill:#3d8b5f,stroke:#265a3d,color:#ffffff
+    classDef brick fill:#b5482f,stroke:#7a2e1c,color:#ffffff
+    classDef store fill:#5f6b7a,stroke:#3c4550,color:#ffffff
+    class core,mine card
+    class xts xts
+    class s1,s2,s3 brick
+    class dest store
+    class agent person
+```
 
 ```bash
 xts alias add https://raw.githubusercontent.com/rdkcentral/ut-core/develop/skills/core.xts --name core
