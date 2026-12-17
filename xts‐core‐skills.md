@@ -85,6 +85,7 @@ build:
 - **A command** is one shell line, or a list run in order.
 - **Passing arguments on.** With `params: {passthrough: true}`, everything after the command name replaces `$@`: `xts <alias> build debug -j8`.
 - **Descriptions** become the help text, so every runnable command gets one.
+- **A setup command.** A top-level `on_add: <group> <command>` names a command to run straight after the file is added or refreshed as an alias. xts shows it and asks first; `--yes` on `alias add` or `alias refresh` runs it without asking, and with no terminal xts prints it instead ([#122](https://github.com/rdkcentral/xts_core/issues/122)).
 - Keys xts does not recognise are ignored, so a file can carry its own data alongside its commands.
 
 The full example is [examples/hello_world.xts](https://github.com/rdkcentral/xts_core/blob/develop/examples/hello_world.xts).
@@ -179,8 +180,8 @@ flowchart LR
 ```
 
 ```bash
-xts alias add https://raw.githubusercontent.com/rdkcentral/ut-core/develop/skills/core.xts --name core
-xts core skills install               # all, from their listed links
+xts alias add https://raw.githubusercontent.com/rdkcentral/ut-core/develop/skills/core.xts --name core --yes  # add the alias and install them all
+xts core skills install               # all again, from their listed links
 xts core skills status                # each skill: ok, moved, missing or unreachable
 xts core check                        # print each skill that has moved or is missing
 xts core skills update                # update only what has moved or is missing
@@ -188,7 +189,7 @@ xts core skills install xts@2.1.0     # one, at another tag or branch
 xts core skills install xts@pull/111  # one, from a pull request
 ```
 
-Skills go into `~/.agents/skills`, and into your AI CLI tool's own skills folder where it keeps one. Each copy records the commit it came from. `xts alias refresh core` picks up skills added to the set since.
+Skills go into `~/.agents/skills`, and into your AI CLI tool's own skills folder where it keeps one. Each copy records the commit it came from. The core card names `skills update` as its setup command, so adding the alias installs the set, and `xts alias refresh core` installs any skills added since. Without `--yes`, xts asks first; with an xts older than [#122](https://github.com/rdkcentral/xts_core/issues/122), run `xts core skills install` yourself.
 
 **Using your own.** Any core skill can be replaced with your own copy, from a link or a folder on your machine, and you can add skills of your own the same way:
 

@@ -71,9 +71,10 @@ xts create                           # write a new card, step by step
 Your AI CLI tool learns how to use each brick from short skills. Install the RDK core set once:
 
 ```bash
-xts alias add https://raw.githubusercontent.com/rdkcentral/ut-core/develop/skills/core.xts --name core
-xts core skills install
+xts alias add https://raw.githubusercontent.com/rdkcentral/ut-core/develop/skills/core.xts --name core --yes
 ```
+
+Adding the alias installs the skills; without `--yes` it asks first. With an xts older than [#122](https://github.com/rdkcentral/xts_core/issues/122), run `xts core skills install` after it.
 
 The set lives in [ut-core's skills](https://github.com/rdkcentral/ut-core/tree/develop/skills); what xts gives you, and how to install, update and use your own skills, is on [xts and its skills](xts%E2%80%90core%E2%80%90skills).
 
